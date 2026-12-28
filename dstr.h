@@ -155,8 +155,7 @@ const char *dstr_data(const dstr *str)
  * capacity. Returns 0 if overflows. */
 static size_t dstr_alloc_sz(size_t cap)
 {
-	return cap > (SIZE_MAX - sizeof(dstr) - 1) ?
-		0 : sizeof(dstr) + cap + 1;
+	return cap > (SIZE_MAX - sizeof(dstr) - 1) ? 0 : sizeof(dstr) + cap + 1;
 }
 
 /* Helper function which returns a pointer to a newly allocated dstr with
@@ -185,8 +184,7 @@ int dstr_reserve(dstr **str, size_t need)
 {
 	if (need <= (*str)->cap) return 0;
 
-	size_t new_cap = (*str)->cap > SIZE_MAX / 2 ?
-						need : (*str)->cap * 2;
+	size_t new_cap = (*str)->cap > SIZE_MAX / 2 ? need : (*str)->cap * 2;
 	if (new_cap < need) new_cap = need;
 
 	size_t sz = dstr_alloc_sz(new_cap);
@@ -209,12 +207,10 @@ int dstr_reserve_extra(dstr **str, size_t extra)
 	if (extra == 0) return 0;
 
 	// Ensure there is remaining space for more data
-	if ((*str)->len >= SIZE_MAX - sizeof(dstr) - 1)
-		return -1;
+	if ((*str)->len >= SIZE_MAX - sizeof(dstr) - 1) return -1;
 
 	// Now validate whether n fits in the remaining space
-	if (extra > SIZE_MAX - sizeof(dstr) - (*str)->len - 1)
-		return -1;
+	if (extra > SIZE_MAX - sizeof(dstr) - (*str)->len - 1) return -1;
 
 	return dstr_reserve(str, (*str)->len + extra);
 }
@@ -241,26 +237,21 @@ dstr *dstr_empty(size_t cap)
 
 dstr *dstr_new(const char *c_str)
 {
-	if (!c_str) {
-		return NULL;
-	}
+	if (!c_str) return NULL;
 
 	return dstr_new_n(c_str, strlen(c_str));
 }
 
 dstr *dstr_dup(const dstr *s)
 {
-	if (!s) {
-		return NULL;
-	}
+	if (!s) return NULL;
 
 	return dstr_new_n(s->data, s->len);
 }
 
 int dstr_set_n(dstr **str, const void *data, size_t n)
 {
-	if (!str || !(*str) || (!data && n > 0))
-		return -1;
+	if (!str || !(*str) || (!data && n > 0)) return -1;
 
 	if (dstr_reserve(str, n) == -1) return -1;
 
@@ -273,8 +264,7 @@ int dstr_set_n(dstr **str, const void *data, size_t n)
 
 void dstr_reset(dstr *str)
 {
-	if (!str)
-		return;
+	if (!str) return;
 
 	str->len = 0;
 	str->data[0] = '\0';
@@ -282,18 +272,15 @@ void dstr_reset(dstr *str)
 
 void dstr_free(dstr *str)
 {
-	if (!str)
-		return;
+	if (!str) return;
 	DSTR_FREE(str);
 }
 
 int dstr_cat_n(dstr **dest, const void *src, size_t n)
 {
-	if (!dest || !(*dest) || (!src && n > 0))
-		return -1;
+	if (!dest || !(*dest) || (!src && n > 0)) return -1;
 
-	if (dstr_reserve_extra(dest, n) == -1)
-		return -1;
+	if (dstr_reserve_extra(dest, n) == -1) return -1;
 
 	memcpy((*dest)->data + (*dest)->len, src, n);
 	(*dest)->len += n;
@@ -304,72 +291,57 @@ int dstr_cat_n(dstr **dest, const void *src, size_t n)
 
 int dstr_cat(dstr **dest, const dstr *src)
 {
-	if (!src) {
-		return -1;
-	}
+	if (!src) return -1;
+
 	return dstr_cat_n(dest, src->data, src->len);
 }
 
 int dstr_cat_cstr(dstr **dest, const char *src)
 {
-	if (!src) {
-		return -1;
-	}
+	if (!src) return -1;
 	return dstr_cat_n(dest, src, strlen(src));
 }
 
 int dstr_cmp_n(const dstr *a, const dstr *b, size_t n)
 {
-	if (!a || !b) {
-		return -1;
-	}
+	if (!a || !b) return -1;
 
 	size_t common = a->len < b->len ? a->len : b->len;
-	if (common > n)
-		common = n;
+	if (common > n) common = n;
 
 	int cmp = memcmp(a->data, b->data, common);
 
-	if (cmp != 0)
-		return cmp;
+	if (cmp != 0) return cmp;
 
-	if (common == n)
-		return 0;
+	if (common == n) return 0;
 
 	return (a->len > b->len) - (a->len < b->len);
 }
 
 bool dstr_eq(const dstr *a, const dstr *b)
 {
-	if (!a || !b)
-		return false;
+	if (!a || !b) return false;
 
-	if (a->len != b->len)
-		return false;
+	if (a->len != b->len) return false;
 
 	return memcmp(a->data, b->data, a->len) == 0;
 }
 
 bool dstr_eq_ignorecase(const dstr *a, const dstr *b)
 {
-	if (!a || !b)
-		return false;
+	if (!a || !b) return false;
 
-	if (a->len != b->len)
-		return false;
+	if (a->len != b->len) return false;
 
 	for (size_t i = 0; i < a->len; i++) {
 		char ca = a->data[i];
 		char cb = b->data[i];
 
-		if (ca >= 'A' && ca <= 'Z')
-			ca += 'a' - 'A';
+		if (ca >= 'A' && ca <= 'Z') ca += 'a' - 'A';
 
-		if (cb >= 'A' && cb <= 'Z')
-			cb += 'a' - 'A';
+		if (cb >= 'A' && cb <= 'Z') cb += 'a' - 'A';
 
-		if (ca != cb)
-			return false;
+		if (ca != cb) return false;
 	}
 
 	return true;
