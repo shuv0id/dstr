@@ -6,12 +6,12 @@
 #include <string.h>
 #include <ctype.h>
 
-#if defined(DSTR_ALLOC) && !defined(DSTR_FREE) || !defined(DSTR_ALLOC) && defined(DSTR_FREE)
-#error "You must define both DSTR_ALLOC and DSTR_FREE, or neither"
+#if defined(DSTR_REALLOC) && !defined(DSTR_FREE) || !defined(DSTR_REALLOC) && defined(DSTR_FREE)
+#error "You must define both DSTR_REALLOC and DSTR_FREE, or neither"
 #endif
-#if !defined(DSTR_ALLOC) && !defined(DSTR_FREE)
+#if !defined(DSTR_REALLOC) && !defined(DSTR_FREE)
 #include <stdlib.h>
-#define DSTR_ALLOC(p, s) realloc(p, s)
+#define DSTR_REALLOC(p, s) realloc(p, s)
 #define DSTR_FREE(p) free(p)
 #endif
 
@@ -167,7 +167,7 @@ static dstr *dstr_alloc(size_t cap)
 	size_t sz = dstr_alloc_sz(cap);
 	if (sz == 0) return NULL;
 
-	dstr *new = DSTR_ALLOC(NULL, sz);
+	dstr *new = DSTR_REALLOC(NULL, sz);
 	if (!new) return NULL;
 
 	new->cap = cap;
@@ -192,7 +192,7 @@ int dstr_reserve(dstr **str, size_t need)
 	size_t sz = dstr_alloc_sz(new_cap);
 	if (sz == 0) return -1;
 
-	dstr *tmp = DSTR_ALLOC(*str, sz);
+	dstr *tmp = DSTR_REALLOC(*str, sz);
 	if (!tmp) return -1;
 
 	*str = tmp;
