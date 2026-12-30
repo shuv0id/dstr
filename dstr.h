@@ -74,6 +74,12 @@ void dstr_reset(dstr *str);
  */
 void dstr_free(dstr *str);
 
+/* Trims a dstr to the specified range.
+ * Supports negative indices; `end` is exclusive.
+ * Returns -1 on failure, 0 on success.
+ */
+int dstr_range(dstr *str, ptrdiff_t start, ptrdiff_t end);
+
 /* Append 'src' of 'n' bytes to '*dest' by mutating `*dest`. This
  * function is binary-safe and automatically grows `dest` if
  * needed. The source and destination memory regions must not overlap.
@@ -268,6 +274,54 @@ void dstr_reset(dstr *str)
 
 	str->len = 0;
 	str->data[0] = '\0';
+}
+
+int dstr_range(dstr *str, ptrdiff_t start, ptrdiff_t end)
+{
+	if (!str) return -1;
+
+	size_t len = str->len;
+
+	// Normalize negative indices
+	if (start < 0 || end < 0) {
+		// If len is greater than PTRDIFF_MAX
+		// we cannot safely cast it to ptrdiff_t
+		if (len > PTRDIFF_MAX) return -1;
+
+		ptrdiff_t slen = (ptrdiff_t)len;
+
+		if (start < 0) start += slen;
+		if (end < 0) end += slen;
+	}
+
+	// Clamp negative indices
+	if (start < 0) start = 0;
+	if (end < 0) end = 0;
+
+	// Since now the indices are positve, we can
+	// convert them to their size_t representation
+	size_t start_sz = start;
+	size_t end_sz = end;
+
+	// Clamp indices if greater than length
+	if (start_sz > len) start_sz = len;
+	if (end_sz > len) end_sz = len;
+
+	// Empty range
+	if (start_sz >= end_sz) {
+		str->len = 0;
+		str->data[0] = '\0';
+		return 0;
+	}
+
+	size_t new_len = (size_t)(end_sz - start_sz);
+
+	memmove(str->data, str->data + start_sz, new_len);
+
+	str->len = new_len;
+	str->data[new_len] = '\0';
+
+	return 0;
 }
 
 void dstr_free(dstr *str)

@@ -292,6 +292,83 @@ void test_dstr_reset(void)
 	dstr_free(abc);
 }
 
+void test_dstr_range_normal(void)
+{
+	dstr *str = dstr_new("hello world");
+
+	ASSERT_EQUAL(int, 0, dstr_range(str, 0, 5));
+
+	ASSERT_EQUAL(size_t, 5, dstr_len(str));
+	ASSERT_TRUE(strcmp(dstr_data(str), "hello") == 0);
+
+	dstr_free(str);
+}
+
+void test_dstr_range_negative_indices(void)
+{
+	dstr *str = dstr_new("hello world");
+
+	ASSERT_EQUAL(int, 0, dstr_range(str, -5, -1));
+
+	ASSERT_EQUAL(size_t, 4, dstr_len(str));
+	ASSERT_TRUE(strcmp(dstr_data(str), "worl") == 0);
+
+	dstr_free(str);
+}
+
+void test_dstr_range_clamp_start(void)
+{
+	dstr *str = dstr_new("hello");
+
+	ASSERT_EQUAL(int, 0, dstr_range(str, -100, 3));
+
+	ASSERT_EQUAL(size_t, 3, dstr_len(str));
+	ASSERT_TRUE(strcmp(dstr_data(str), "hel") == 0);
+
+	dstr_free(str);
+}
+
+void test_dstr_range_clamp_end(void)
+{
+	dstr *str = dstr_new("hello");
+
+	ASSERT_EQUAL(int, 0, dstr_range(str, 0, 100));
+
+	ASSERT_EQUAL(size_t, 5, dstr_len(str));
+	ASSERT_TRUE(strcmp(dstr_data(str), "hello") == 0);
+
+	dstr_free(str);
+}
+
+void test_dstr_range_equal_indices(void)
+{
+	dstr *str = dstr_new("hello");
+
+	ASSERT_EQUAL(int, 0, dstr_range(str, 2, 2));
+
+	ASSERT_EQUAL(size_t, 0, dstr_len(str));
+	ASSERT_TRUE(dstr_data(str)[0] == '\0');
+
+	dstr_free(str);
+}
+
+void test_dstr_range_reversed(void)
+{
+	dstr *str = dstr_new("hello");
+
+	ASSERT_EQUAL(int, 0, dstr_range(str, 4, 2));
+
+	ASSERT_EQUAL(size_t, 0, dstr_len(str));
+	ASSERT_TRUE(dstr_data(str)[0] == '\0');
+
+	dstr_free(str);
+}
+
+void test_dstr_range_null(void)
+{
+	ASSERT_EQUAL(int, -1, dstr_range(NULL, 0, 5));
+}
+
 void test_dstr_cat_n_empty_dstr(void)
 {
 	char *greet = "helloworld";
@@ -638,6 +715,13 @@ int main(void)
 	RUN_TEST(test_dstr_set_null_data);
 	RUN_TEST(test_dstr_set_zero_n);
 	RUN_TEST(test_dstr_reset);
+	RUN_TEST(test_dstr_range_normal);
+	RUN_TEST(test_dstr_range_negative_indices);
+	RUN_TEST(test_dstr_range_clamp_start);
+	RUN_TEST(test_dstr_range_clamp_end);
+	RUN_TEST(test_dstr_range_equal_indices);
+	RUN_TEST(test_dstr_range_reversed);
+	RUN_TEST(test_dstr_range_null);
 	RUN_TEST(test_dstr_cat_n_null_dest_arg);
 	RUN_TEST(test_dstr_cat_n_empty_dstr);
 	RUN_TEST(test_dstr_cat_n_null_dest);
